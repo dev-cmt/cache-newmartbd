@@ -67,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
                     'currency_sign'          => $store['currency_sign'] ?? '৳',
                     'fb_pixel'               => null,
                     'get_logo'               => !empty($store['logo_url']) ? (object) ['file_url' => $store['logo_url']] : null,
+                    'get_fav'                => !empty($store['favicon_url']) ? (object) ['file_url' => $store['favicon_url']] : null,
                     // Social media links — try common API field name variants
                     'website_facebook'       => $store['website_facebook'] ?? $store['facebook_url'] ?? $store['facebook'] ?? $store['fb_url'] ?? null,
                     'website_youtube'        => $store['website_youtube'] ?? $store['youtube_url'] ?? $store['youtube'] ?? null,

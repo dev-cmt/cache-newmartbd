@@ -208,7 +208,6 @@
 
 @section('script')
     <script>
-        $('.select2').select2();
         $(document).ready(function () {
 
             $('#customer_phone').on('change, blur', function() {

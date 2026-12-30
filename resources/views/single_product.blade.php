@@ -123,7 +123,7 @@
                             @endif
                         </h3>
                         <p class="sku_text"><span>SKU: </span> <span class="p-0 pr-1">{{$data->sku}}</span></p>
-                        <h4 class="single_prod_in_stock">স্টক : @if($data->stock > 0)<span class="text-success">ইন স্টক</span> @else <span
+                        <h4 class="single_prod_in_stock">স্টক : @if(($data->total_stock ?? 0) > 0)<span class="text-success">ইন স্টক</span> @else <span
                                 class="text-danger">স্টক আউট</span>@endif</h4>
 
                         <form action="{{route('add.cart',$data->id)}}" method="post">
