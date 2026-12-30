@@ -173,6 +173,24 @@ class HomeController extends Controller
         $product = $this->api->getProductBySlugId('', (int) $request->id);
         if (!$product) return back()->with('error', 'Product not found');
 
+        $selectedPackage = null;
+        if ((int) ($product->has_package ?? 0) === 1) {
+            $packageId = trim((string) $request->input('package_id', ''));
+            $selectedPackage = collect((array) ($product->get_package ?? []))->first(function ($package) use ($packageId) {
+                $package = (array) $package;
+                return $packageId !== '' && (string) ($package['id'] ?? '') === $packageId;
+            });
+
+            if (!$selectedPackage) {
+                return back()->withInput()->with('error', 'Please select a valid package.');
+            }
+
+            $selectedPackage = (array) $selectedPackage;
+            $packageId = (int) $selectedPackage['id'];
+        } else {
+            $packageId = null;
+        }
+
         $choiceAttrs = trim((string) $request->input('choice_attributes', ''));
         $variantValue = (string) $request->input('variant_value', '');
         $price = $product->sale_price > 0 ? $product->sale_price : $product->price;
@@ -194,9 +212,114 @@ class HomeController extends Controller
             $variant = $product->get_attributes->first();
         }
 
+        $comboSelections = [];
+        $comboVariantSummary = [];
+        $comboCartKey = [];
+        if (!empty($product->is_combo) && !empty($product->combo_items)) {
+            $submittedComboVariants = (array) $request->input('combo_variant', []);
+            $submittedComboItems = (array) $request->input('combo_items', []);
+
+            foreach ($product->combo_items as $comboChild) {
+                $comboChild = (object) $comboChild;
+                $childId = (string) ($comboChild->product_id ?? $comboChild->id ?? '');
+                if ($childId === '') {
+                    continue;
+                }
+
+                $selectedIds = [];
+                $childSubmitted = (array) ($submittedComboItems[$childId] ?? []);
+                $childAttrs = (array) ($comboChild->attributes ?? []);
+                $childVariants = (array) ($comboChild->get_product_attributes ?? []);
+                $firstChildVariant = (array) ($childVariants[0] ?? []);
+                $defaultIds = $firstChildVariant['attribute_item_ids'] ?? [];
+                if (is_string($defaultIds)) {
+                    $defaultIds = json_decode($defaultIds, true) ?: [];
+                }
+                $defaultIds = array_values(array_map('strval', (array) $defaultIds));
+
+                if (!empty($childAttrs)) {
+                    foreach ($childAttrs as $groupIndex => $group) {
+                        $group = (object) $group;
+                        $gAttrId = (string) ($group->attribute_id ?? '');
+                        $chosenValId = (string) ($submittedComboVariants[$childId][$gAttrId] ?? '');
+                        if ($chosenValId === '') {
+                            $chosenValId = $defaultIds[$groupIndex] ?? '';
+                        }
+                        if ($chosenValId === '' && !empty($group->values)) {
+                            $firstValue = (array) $group->values[0];
+                            $chosenValId = (string) ($firstValue['id'] ?? '');
+                        }
+                        if ($chosenValId === '') {
+                            return back()->withInput()->with('error', 'Please select all options for ' . ($comboChild->name ?? 'combo item') . '.');
+                        }
+
+                        $submittedComboVariants[$childId][$gAttrId] = $chosenValId;
+                        $selectedIds[] = $chosenValId;
+                        $validValueIds = collect((array) ($group->values ?? []))->map(function ($value) {
+                            $value = (array) $value;
+                            return (string) ($value['id'] ?? '');
+                        })->all();
+                        if (!in_array($chosenValId, $validValueIds, true)) {
+                            return back()->withInput()->with('error', 'Please select a valid option for ' . ($comboChild->name ?? 'combo item') . '.');
+                        }
+                    }
+                }
+
+                $matchedChildVariant = null;
+
+                if (!empty($selectedIds) && !empty($childVariants)) {
+                    foreach ($childVariants as $cv) {
+                        $cv = (object) $cv;
+                        $cvItemIds = json_decode($cv->attribute_item_ids ?? '[]', true) ?: [];
+                        $cvItemIds = array_map('strval', $cvItemIds);
+                        if (count($cvItemIds) === count($selectedIds) && !array_diff($selectedIds, $cvItemIds)) {
+                            $matchedChildVariant = $cv;
+                            break;
+                        }
+                    }
+                }
+
+                $labelParts = [];
+                foreach ((array) ($comboChild->attributes ?? []) as $group) {
+                    $group = (object) $group;
+                    $gAttrId = (string) ($group->attribute_id ?? '');
+                    $chosenValId = (string) ($submittedComboVariants[$childId][$gAttrId] ?? '');
+                    if ($chosenValId === '') {
+                        continue;
+                    }
+                    foreach ((array) ($group->values ?? []) as $val) {
+                        $val = (object) $val;
+                        if ((string) ($val->id ?? '') === $chosenValId) {
+                            $labelParts[] = ($group->attribute_name ? $group->attribute_name . ': ' : '') . ($val->name ?? '');
+                            break;
+                        }
+                    }
+                }
+
+                $childVariantText = implode(', ', $labelParts) ?: ($childSubmitted['variant_text'] ?? '');
+                $childVariantId = $matchedChildVariant ? (int) ($matchedChildVariant->id ?? 0) : (int) ($childSubmitted['variant_id'] ?? 0);
+                $childVariantSku = $matchedChildVariant ? ($matchedChildVariant->variant_sku ?? $matchedChildVariant->sku ?? '') : ($childSubmitted['variant_sku'] ?? ($comboChild->sku ?? ''));
+                $childVariantCode = $matchedChildVariant ? ($matchedChildVariant->variant_code ?? '') : '';
+
+                sort($selectedIds);
+                $comboSelections[] = [
+                    'product_id'         => (int) $childId,
+                    'name'               => $comboChild->name ?? '',
+                    'variant_id'         => $childVariantId ?: null,
+                    'variant_sku'        => $childVariantSku,
+                    'variant_code'       => $childVariantCode,
+                    'variant_text'       => $childVariantText,
+                    'attribute_item_ids' => $selectedIds,
+                ];
+
+                if ($childVariantText) {
+                    $comboVariantSummary[] = ($comboChild->name ?? 'Item') . ' (' . $childVariantText . ')';
+                }
+                $comboCartKey[$childId] = $selectedIds;
+            }
+        }
+
         // Variant Text Generation
-        // $variantText  = human-readable label, e.g. "Shoe Size: 38, Color: Red"
-        // $variantRawValue = only the selected values,  e.g. "38" or "38-Red"
         $selectedAttributes = (array) $request->input('attribute_item_id', []);
         $variantText = collect((array) $product->attributes)->map(function ($attribute) use ($selectedAttributes) {
             $attribute = (object) $attribute;
@@ -205,34 +328,46 @@ class HomeController extends Controller
             return $attribute->attribute_name && $value ? $attribute->attribute_name . ': ' . $value : null;
         })->filter()->implode(', ');
         $variantText = $variantText ?: ($choiceAttrs ? str_replace(',', '-', $choiceAttrs) : ($variant->variant ?? null));
-
-        // Build a values-only string: e.g. "42" or "42-Red" (no attribute name prefix)
-        $variantRawValue = collect((array) $product->attributes)->map(function ($attribute) use ($selectedAttributes) {
-            $attribute = (object) $attribute;
-            $value = $selectedAttributes[$attribute->attribute_id] ?? '';
-            return is_array($value) ? reset($value) : $value;
-        })->filter()->implode('-');
-        $variantRawValue = $variantRawValue ?: ($variantValue ?: ($variant->variant ?? null));
+        if (!$variantText && !empty($comboVariantSummary)) {
+            $variantText = implode(' | ', $comboVariantSummary);
+        }
 
         $imageUrl = $product->image_url ?? ($product->get_thumb ? asset($product->get_thumb->file_url) : null);
         $slug     = $product->slug ?? '';
         $sku      = $variant->variant_sku ?? ($product->sku ?? '');
         $price    = $variant->price ?? $price;
+        if ($selectedPackage) {
+            $packagePrice = (float) ($selectedPackage['pkg_sale_price'] ?? 0);
+            $price = $packagePrice > 0 ? $packagePrice : (float) ($selectedPackage['pkg_regular_price'] ?? $price);
+        }
+        $cartId = $packageId ? $product->id . '-package-' . $packageId : $product->id;
+        if (!empty($comboSelections)) {
+            ksort($comboCartKey);
+            $cartId .= '-combo-' . substr(md5(json_encode($comboCartKey)), 0, 8);
+        }
         $quantity = (int) ($request->qty ?? 1);
 
         $attributes = [
             'sku'           => $sku,
-            'variant'       => $variantText,       // "Shoe Size: 42" — human label
-            'variant_value' => $variantRawValue,   // "42"            — value only
+            'variant'       => $variantText,
+            'variant_value' => $variantValue ?: $variantText,
             'slug'          => $slug,
             'image'         => $imageUrl,
         ];
+        if ($selectedPackage) {
+            $attributes['package_id'] = $packageId;
+            $attributes['package_name'] = $selectedPackage['package_name'] ?? null;
+        }
+        if (!empty($comboSelections)) {
+            $attributes['is_combo'] = true;
+            $attributes['combo_items'] = $comboSelections;
+        }
 
-        if (\Cart::get($id)) {
-            \Cart::update($id, ['quantity' => ['relative' => false, 'value' => $quantity], 'attributes' => $attributes]);
+        if (\Cart::get($cartId)) {
+            \Cart::update($cartId, ['quantity' => ['relative' => false, 'value' => $quantity], 'attributes' => $attributes, 'price' => $price]);
         } else {
             \Cart::add([
-                'id'              => $product->id,
+                'id'              => $cartId,
                 'name'            => $product->name,
                 'price'           => $price,
                 'quantity'        => $quantity,
@@ -253,9 +388,18 @@ class HomeController extends Controller
         }
 
         if ($request->add_cart) {
+            $addToCartProduct = [
+                'item_id'   => (string) $product->id,
+                'item_name' => $product->name,
+                'price'     => $price,
+                'quantity'  => $quantity,
+            ];
+            if ($packageId) {
+                $addToCartProduct['package_id'] = $packageId;
+            }
             session()->put('api_add_to_cart_data', [
                 'value'    => (float) number_format($price, 2, '.', ''),
-                'products' => json_encode([['item_id' => (string) $product->id, 'item_name' => $product->name, 'price' => $price, 'quantity' => $quantity]])
+                'products' => json_encode([$addToCartProduct])
             ]);
             return back()->with(['success' => 'Product Added Into Cart Successfully', 'api_add_to_cart' => 'yes']);
         }
@@ -405,24 +549,42 @@ class HomeController extends Controller
         $i = 0;
 
         foreach ($carts as $item) {
-            $sku = '';
+            $itemAttrs = is_object($item->attributes) && method_exists($item->attributes, 'toArray')
+                ? $item->attributes->toArray()
+                : (array) $item->attributes;
+
+            $sku = $itemAttrs['sku'] ?? '';
+            $productId = $item->id;
             if (!empty($item->associatedModel) && !($item->associatedModel instanceof \__PHP_Incomplete_Class)) {
-                $sku = is_object($item->associatedModel) ? ($item->associatedModel->sku ?? '') : ($item->associatedModel['sku'] ?? '');
-            } elseif (isset($item->attributes['sku'])) {
-                $sku = $item->attributes['sku'];
+                $sku = (is_object($item->associatedModel) ? ($item->associatedModel->sku ?? '') : ($item->associatedModel['sku'] ?? '')) ?: $sku;
+                $productId = is_object($item->associatedModel) ? ($item->associatedModel->id ?? $item->id) : ($item->associatedModel['id'] ?? $item->id);
+            }
+            if (is_string($productId) && preg_match('/^(\d+)-(?:package|combo)-/', $productId, $matches)) {
+                $productId = (int) $matches[1];
+            } elseif (is_numeric($productId)) {
+                $productId = (int) $productId;
             }
 
-            $orderProducts[] = [
-                'product_id' => $item->id,
+            $orderProduct = [
+                'product_id' => $productId,
                 'sku'        => $sku,
                 'name'       => $item->name,
                 'price'      => (float) $item->price,
                 'qty'        => (int) $item->quantity,
-                'attributes' => $item->attributes,
+                'attributes' => $itemAttrs,
             ];
+            $packageId = $itemAttrs['package_id'] ?? null;
+            if ($packageId) {
+                $orderProduct['package_id'] = (int) $packageId;
+            }
+            if (!empty($itemAttrs['is_combo']) && !empty($itemAttrs['combo_items'])) {
+                $orderProduct['is_combo'] = true;
+                $orderProduct['combo_items'] = $itemAttrs['combo_items'];
+            }
+            $orderProducts[] = $orderProduct;
             $orderProd[] = [
                 'index'     => $i++,
-                'item_id'   => (string) $item->id,
+                'item_id'   => (string) $productId,
                 'item_name' => $item->name,
                 'price'     => (float) number_format($item->price, 2, '.', ''),
                 'quantity'  => (int) $item->quantity
@@ -557,13 +719,38 @@ class HomeController extends Controller
 
         $items = [];
         foreach ($carts as $item) {
-            $items[] = [
-                'product_id' => $item->id,
-                'name' => $item->name,
-                'price' => $item->price,
-                'quantity' => $item->quantity,
-                'attributes' => $item->attributes
+            $itemAttrs = is_object($item->attributes) && method_exists($item->attributes, 'toArray')
+                ? $item->attributes->toArray()
+                : (array) $item->attributes;
+
+            $sku = $itemAttrs['sku'] ?? '';
+            $productId = $item->id;
+            if (!empty($item->associatedModel) && !($item->associatedModel instanceof \__PHP_Incomplete_Class)) {
+                $sku = (is_object($item->associatedModel) ? ($item->associatedModel->sku ?? '') : ($item->associatedModel['sku'] ?? '')) ?: $sku;
+                $productId = is_object($item->associatedModel) ? ($item->associatedModel->id ?? $item->id) : ($item->associatedModel['id'] ?? $item->id);
+            }
+            if (is_string($productId) && preg_match('/^(\d+)-(?:package|combo)-/', $productId, $matches)) {
+                $productId = (int) $matches[1];
+            } elseif (is_numeric($productId)) {
+                $productId = (int) $productId;
+            }
+
+            $entry = [
+                'product_id' => $productId,
+                'sku'        => $sku,
+                'name'       => $item->name,
+                'price'      => (float) $item->price,
+                'quantity'   => (int) $item->quantity,
+                'attributes' => $itemAttrs,
             ];
+            if (!empty($itemAttrs['package_id'])) {
+                $entry['package_id'] = (int) $itemAttrs['package_id'];
+            }
+            if (!empty($itemAttrs['is_combo']) && !empty($itemAttrs['combo_items'])) {
+                $entry['is_combo'] = true;
+                $entry['combo_items'] = $itemAttrs['combo_items'];
+            }
+            $items[] = $entry;
         }
 
         apiCall('/api/v1/incomplete/create', 'POST', [

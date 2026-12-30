@@ -51,6 +51,205 @@
     </script>
 @endsection
 
+@section('style')
+
+    <style>
+        .package-options {
+            margin: 10px 0;
+        }
+        .package-options-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            color: #172033;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .package-options-heading:after {
+            content: "";
+            flex: 1;
+            height: 2px;
+            background: #e2e8f0;
+        }
+        .package-option {
+            display: block;
+            position: relative;
+            margin-bottom: 18px;
+            cursor: pointer;
+        }
+        .package-option:last-child {
+            margin-bottom: 12px;
+        }
+        .package-option input {
+            position: absolute;
+            opacity: 0;
+        }
+        .package-option-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 4px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+        .package-option input:checked + .package-option-card {
+            border-color: #24427f;
+            box-shadow: 0 3px 9px rgba(36, 66, 127, .16);
+        }
+        .package-radio {
+            flex: 0 0 22px;
+            width: 22px;
+            height: 22px;
+            border: 2px solid #aeb8c7;
+            border-radius: 50%;
+        }
+        .package-option input:checked + .package-option-card .package-radio {
+            border: 6px solid #24427f;
+        }
+        .package-name {
+            color: #172033;
+            font-size: 19px;
+            font-weight: 700;
+        }
+        .package-description {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 5px;
+            border-radius: 20px;
+            background: #e8edf3;
+            color: #405064;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .package-prices {
+            margin-left: auto;
+            text-align: right;
+            white-space: nowrap;
+        }
+        .package-sale-price {
+            color: #172033;
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .package-regular-price {
+            color: #8792a2;
+            font-size: 14px;
+            text-decoration: line-through;
+        }
+        .package-discount {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            max-width: 70%;
+            padding: 2px 8px;
+            border-radius: 18px;
+            background: #e9224d;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        @media (max-width: 575px) {
+            .package-option-card {
+                gap: 9px;
+                padding: 7px 10px;
+            }
+            .package-name {
+                font-size: 16px;
+            }
+            .package-description {
+                margin-left: 0;
+                margin-top: 4px;
+                font-size: 10px;
+            }
+            .package-sale-price {
+                font-size: 17px;
+            }
+            .package-discount {
+                right: 12px;
+                font-size: 11px;
+            }
+        }
+        .combo-attr-input:checked + .variant-option-btn {
+            border-color: #0088cc;
+            background-color: #f0f9ff;
+            color: #0088cc;
+            font-weight: 600;
+            box-shadow: 0 0 0 1.5px #0088cc;
+        }
+        .combo-options-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #172033;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .combo-options-heading:after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+        .combo-child-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+        .combo-child-thumb {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .combo-child-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.3;
+        }
+        .combo-child-meta {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .combo-child-price {
+            font-weight: 700;
+            color: #0088cc;
+        }
+        .combo-included-badge {
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .combo-attr-fieldset {
+            border: 0;
+            margin: 8px 0 0;
+            padding: 0;
+            min-width: 0;
+        }
+        .combo-attr-legend {
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            width: auto;
+            float: none;
+        }
+    </style>
+@endsection
+
 @section('body')
     <section>
         <div class="category_breadcrumb">
@@ -123,31 +322,85 @@
                             @endif
                         </h3>
                         <p class="sku_text"><span>SKU: </span> <span class="p-0 pr-1">{{$data->sku}}</span></p>
-                        <h4 class="single_prod_in_stock">স্টক : @if(($data->total_stock ?? 0) > 0)<span class="text-success">ইন স্টক</span> @else <span
+                        <h4 class="single_prod_in_stock">স্টক : @if($data->total_stock > 0)<span class="text-success">ইন স্টক</span> @else <span
                                 class="text-danger">স্টক আউট</span>@endif</h4>
 
                         <form action="{{route('add.cart',$data->id)}}" method="post">
                             @csrf
                             <input type="hidden" name="id" id="id" value="{{$data->id}}">
-                            <div class="d-flex">
-                                <div class="qty-text-div">
-                                    <span>পরিমান : </span>
+                            @if(($data->has_package ?? 0) == 1 && !empty($data->get_package))
+                                <div class="package-options">
+                                    <div class="package-options-heading">
+                                        <span>🔥 LIMITED TIME OFFER</span>
+                                    </div>
+                                    @foreach($data->get_package as $packageItem)
+                                        @php
+                                            $packageItem = (object) $packageItem;
+                                            $packageSalePrice = (float) ($packageItem->pkg_sale_price ?? 0);
+                                            $packageRegularPrice = (float) ($packageItem->pkg_regular_price ?? 0);
+                                            if ($packageSalePrice <= 0) {
+                                                $packageSalePrice = $packageRegularPrice ?: (float) $data->price;
+                                            }
+                                        @endphp
+                                        <label class="package-option">
+                                            <input type="radio" name="package_id" value="{{ $packageItem->id }}"
+                                                data-sale-price="{{ $packageSalePrice }}"
+                                                data-regular-price="{{ $packageRegularPrice }}"
+                                                {{ $loop->first ? 'checked' : '' }}>
+                                            <span class="package-option-card">
+                                                <span class="package-radio"></span>
+                                                <span>
+                                                    <span class="package-name">{{ $packageItem->package_name ?? 'Package' }}</span>
+                                                    @if(!empty($packageItem->discount_text))
+                                                        <span class="package-description">{{ $packageItem->discount_text }}</span>
+                                                    @endif
+                                                </span>
+                                                <span class="package-prices">
+                                                    <span class="package-sale-price">{{ $web_settings->currency_sign }} {{ number_format($packageSalePrice, 0) }}</span>
+                                                    @if($packageRegularPrice > $packageSalePrice)
+                                                        <br>
+                                                        <span class="package-regular-price">{{ $web_settings->currency_sign }} {{ number_format($packageRegularPrice, 0) }}</span>
+                                                    @endif
+                                                </span>
+                                            </span>
+                                            @if($packageRegularPrice > $packageSalePrice)
+                                                <span class="package-discount">
+                                                    {{ number_format($packageRegularPrice - $packageSalePrice, 0) }} TAKA DISCOUNT
+                                                </span>
+                                            @endif
+                                        </label>
+                                    @endforeach
                                 </div>
-                                <div class="qty_div">
-                                    <div class="minus-qty-div">
-                                        <i class="fa fa-minus" id="qty_minus"></i>
+                            @endif
+
+                            @if(($data->has_package ?? 0) == 1)
+                                <input type="hidden" name="qty" id="qty" value="1">
+                            @else
+                                <div class="d-flex">
+                                    <div class="qty-text-div">
+                                        <span>পরিমান : </span>
                                     </div>
-                                    <div class="qty-div">
-                                        <input type="text" name="qty" id="qty" min="1" value="{{$qty ?? 1}}" readonly>
-                                    </div>
-                                    <div class="plus-qty-div">
-                                        <i class="fa fa-plus" id="qty_plus"></i>
+                                    <div class="qty_div">
+                                        <div class="minus-qty-div">
+                                            <i class="fa fa-minus" id="qty_minus"></i>
+                                        </div>
+                                        <div class="qty-div">
+                                            <input type="text" name="qty" id="qty" min="1" value="{{$qty ?? 1}}" readonly>
+                                        </div>
+                                        <div class="plus-qty-div">
+                                            <i class="fa fa-plus" id="qty_plus"></i>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            @endif
+
+                            {{-- @if(!empty($data->is_combo) && !empty($data->combo_items))
+                                @include('inc.combo-variant-options', ['data' => $data])
+                            @endif --}}
 
                             @if($data->has_variant == 1)
                                 <input type="hidden" name="choice_attributes" id="choice_attributes" class="choice_attributes">
+                                <input type="hidden" name="variant_value" id="variant_value">
                                 <div class="attributes mt-3">
                                     <div class="item">
 
@@ -161,7 +414,7 @@
                                                     @foreach($att->values as $key2 => $attr_item)
                                                         @php $attr_item = (object) $attr_item; $attrName = $attr_item->name ?? ''; @endphp
                                                         <input type="radio" id="val_{{$key}}{{$key2}}" name="attribute_item_id[{{$att->attribute_id}}][]"
-                                                               value="{{$attrName}}"
+                                                               value="{{$attr_item->id ?? ''}}" data-attr-label="{{$attrName}}"
                                                                class="attr_checkbox" {{$k==0?'checked':""}}>
                                                         <label class="mb-0" for="val_{{$key}}{{$key2}}">
                                                             <span>{{$attrName}}</span>
@@ -359,12 +612,107 @@
         $(document).ready(function () {
             loadProductDescription();
 
+            var $packageOptions = $('.package-option input[name="package_id"]');
+            if ($packageOptions.length) {
+                var packageCurrency = @json($web_settings->currency_sign ?? '৳');
+                $packageOptions.on('change', function () {
+                    var salePrice = parseFloat($(this).data('sale-price')) || 0;
+                    var regularPrice = parseFloat($(this).data('regular-price')) || 0;
+                    var formattedSalePrice = salePrice.toLocaleString('en-US', {maximumFractionDigits: 2});
+
+                    $('.sale_price').text(packageCurrency + ' ' + formattedSalePrice);
+                    if (regularPrice > salePrice) {
+                        var formattedRegularPrice = regularPrice.toLocaleString('en-US', {maximumFractionDigits: 2});
+                        if (!$('.regular_price').length) {
+                            $('<span class="regular_price" style="text-decoration: line-through; color: #555; opacity: .5"></span>')
+                                .prependTo('.single_prod_prices');
+                        }
+                        $('.regular_price').text(packageCurrency + ' ' + formattedRegularPrice);
+                        if (!$('.save_taka').length) {
+                            $('<span class="save_taka badge badge-warning p-1" style="font-size: 11px"></span>')
+                                .appendTo('.single_prod_prices');
+                        }
+                        $('.save_taka').text('Save ' + (regularPrice - salePrice).toLocaleString('en-US', {maximumFractionDigits: 2}) + 'TK');
+                    } else {
+                        $('.regular_price, .save_taka').remove();
+                    }
+                });
+                $packageOptions.filter(':checked').trigger('change');
+            }
+
             var choice_attributes2 = [];
+            var variant_value = [];
             $(".attr_checkbox:checked").each(function () {
-                choice_attributes2.push($(this).val());
+                choice_attributes2.push($(this).data('attr-label') || $(this).val());
+                variant_value.push($(this).val());
             });
             $('#choice_attributes').val(choice_attributes2);
+            $('#variant_value').val(variant_value.join(','));
             get_variant();
+
+            syncAllComboChildren();
+        });
+
+        function syncComboChild($card) {
+            var selectedIds = [];
+            var selectedLabels = [];
+            var swatchImg = '';
+
+            $card.find('.combo-attr-fieldset').each(function () {
+                var $checked = $(this).find('.combo-attr-input:checked');
+                var label = $checked.length ? String($checked.data('attr-label') || '') : '';
+                $(this).find('.combo-selected-value').text(label);
+                if ($checked.length) {
+                    selectedIds.push(String($checked.val()));
+                    var attrName = String($checked.data('combo-attr-name') || '');
+                    selectedLabels.push(attrName ? (attrName + ': ' + label) : label);
+                    if (!swatchImg && $checked.data('image')) {
+                        swatchImg = String($checked.data('image'));
+                    }
+                }
+            });
+
+            var variants = $card.data('variants') || [];
+            if (typeof variants === 'string') {
+                try { variants = JSON.parse(variants); } catch (e) { variants = []; }
+            }
+
+            var matched = null;
+            if (selectedIds.length && Array.isArray(variants) && variants.length) {
+                matched = variants.find(function (v) {
+                    var itemIds = [];
+                    if (typeof v.attribute_item_ids === 'string') {
+                        try { itemIds = JSON.parse(v.attribute_item_ids); } catch (e) { itemIds = []; }
+                    } else if (Array.isArray(v.attribute_item_ids)) {
+                        itemIds = v.attribute_item_ids;
+                    }
+                    itemIds = itemIds.map(function (id) { return String(id); });
+                    if (itemIds.length !== selectedIds.length) return false;
+                    return selectedIds.every(function (id) { return itemIds.includes(id); });
+                }) || null;
+            }
+
+            $card.find('.combo-variant-id').val(matched ? (matched.id || '') : '');
+            $card.find('.combo-variant-sku').val(matched ? (matched.variant_sku || matched.sku || '') : ($card.find('.combo-child-sku').text() || ''));
+            $card.find('.combo-variant-text').val(selectedLabels.join(', '));
+            if (matched && (matched.variant_sku || matched.sku)) {
+                $card.find('.combo-child-sku').text(matched.variant_sku || matched.sku);
+            }
+
+            var imgToUse = (matched && (matched.variant_image || matched.image)) || swatchImg;
+            if (imgToUse) {
+                $card.find('.combo-child-thumb').removeAttr('srcset sizes').attr('src', imgToUse);
+            }
+        }
+
+        function syncAllComboChildren() {
+            $('[data-combo-child]').each(function () {
+                syncComboChild($(this));
+            });
+        }
+
+        $(document).on('change', '.combo-attr-input', function () {
+            syncComboChild($(this).closest('[data-combo-child]'));
         });
 
         //variant
@@ -374,7 +722,7 @@
 
             var choice_attributes = [];
             $(".attr_checkbox:checked").each(function () {
-                choice_attributes.push($(this).val());
+                choice_attributes.push($(this).data('attr-label') || $(this).val());
             });
             var product_id = $('#id').val();
             var quantity = $('#qty').val();
@@ -398,6 +746,11 @@
         $(document).on('click', '.attr_checkbox', function () {
             //alert(3)
             $(this).parent().parent().find('.attribute-name-value').text($(this).val());
+            var variant_value = [];
+            $('.attr_checkbox:checked').each(function () {
+                variant_value.push($(this).val());
+            });
+            $('#variant_value').val(variant_value.join(','));
             get_variant();
         });
     </script>

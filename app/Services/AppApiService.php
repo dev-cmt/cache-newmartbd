@@ -540,8 +540,13 @@ class AppApiService
                     $items = $items['data'];
                 }
 
+                // Some API responses return a single review object in `data`
+                if (is_array($items) && isset($items['id'])) {
+                    $items = [$items];
+                }
+
                 return collect(is_array($items) ? $items : [])
-                    ->filter(fn (array $review) => (int) ($review['status'] ?? 1) === 1)
+                    ->filter(fn ($review) => is_array($review) && (int) ($review['status'] ?? 1) === 1)
                     ->map(function (array $review) {
                         $images = $review['image'] ?? [];
                         $images = is_array($images) ? $images : (json_decode((string) $images, true) ?: [$images]);
@@ -595,6 +600,15 @@ class AppApiService
         $catIds  = is_string($item['category_ids'] ?? null) ? json_decode($item['category_ids'], true) : ($item['category_ids'] ?? []);
         $catIds  = (array) $catIds;
         $img     = $this->resolveMediaUrl($item['image'] ?? null);
+        $thumb   = $this->resolveMediaUrl($item['thumbnail'] ?? null) ?:  $img;
+
+        $simpleStock = array_key_exists('total_stock', $item)
+            && $item['total_stock'] !== null
+            && $item['total_stock'] !== ''
+            ? max(0, (int) $item['total_stock'])
+            : 0;
+
+        unset($item['stock'], $item['available_stock'], $item['current_stock'], $item['quantity'], $item['stock_out']);
 
         $simpleStock = array_key_exists('total_stock', $item)
             && $item['total_stock'] !== null
@@ -635,54 +649,11 @@ class AppApiService
             }
         }
 
-        $attributes = array_map(function ($a) {
-            $a = (array) $a;
-            $vals = array_map(function ($v) {
-                $v = (array) $v;
-                return (object) [
-                    'id'            => $v['id'] ?? null,
-                    'name'          => $v['name'] ?? '',
-                    'image'         => $this->resolveMediaUrl($v['image'] ?? null),
-                    'variant_image' => $this->resolveMediaUrl($v['variant_image'] ?? null),
-                    'sku'           => $v['sku'] ?? ($v['variant_sku'] ?? ''),
-                ];
-            }, $a['values'] ?? []);
+        $attributes = $this->mapProductAttributes((array) ($item['attributes'] ?? []));
+        $variants = $this->mapProductVariants((array) ($item['get_product_attributes'] ?? $item['variants'] ?? []), $id, $sku);
 
-            return (object) [
-                'attribute_id'   => $a['attribute_id'] ?? null,
-                'attribute_name' => $a['attribute_name'] ?? '',
-                'has_image'      => (bool) ($a['has_image'] ?? false),
-                'values'         => $vals,
-                'raw_values'     => $vals,
-            ];
-        }, (array) ($item['attributes'] ?? []));
-
-        $variants = array_map(function ($v) use ($id, $sku) {
-            $v      = (array) $v;
-            $vSku   = $v['variant_sku'] ?? ($v['sku'] ?? '');
-            $suffix = ($sku && Str::startsWith($vSku, "{$sku}-")) ? substr($vSku, strlen($sku) + 1) : $vSku;
-            $vPrice = (float) ($v['variant_price'] ?? $v['price'] ?? 0);
-            $vStock = array_key_exists('variant_stock', $v)
-                && $v['variant_stock'] !== null
-                && $v['variant_stock'] !== ''
-                ? max(0, (int) $v['variant_stock'])
-                : 0;
-
-            return (object) [
-                'id'                    => (int) ($v['id'] ?? 0),
-                'product_id'            => (int) ($v['product_id'] ?? $id),
-                'attribute_item_ids'    => $v['attribute_item_ids'] ?? '[]',
-                'variant_sku'           => $vSku,
-                'variant_image'         => $this->resolveMediaUrl($v['variant_image'] ?? null),
-                'variant_purchase_cost' => (float) ($v['variant_purchase_cost'] ?? 0),
-                'variant_price'         => $vPrice,
-                'variant_stock'         => $vStock,
-                'price'                 => $vPrice,
-                'sku'                   => $vSku,
-                'variant'               => $suffix,
-                'variant_suffix'        => $suffix,
-            ];
-        }, (array) ($item['get_product_attributes'] ?? $item['variants'] ?? []));
+        $isCombo = !empty($item['is_combo']) || !empty($item['combo_items']);
+        $comboItems = $this->mapComboItems((array) ($item['combo_items'] ?? []));
 
         $variantStock = array_reduce($variants, function (int $total, object $variant): int {
             return $total + max(0, (int) ($variant->variant_stock ?? 0));
@@ -709,6 +680,9 @@ class AppApiService
             'position'               => (int) ($item['position'] ?? 0),
             'free_shipping'          => (bool) ($item['free_shipping'] ?? false),
             'has_variant'            => (int) ($item['has_variant'] ?? 0),
+            'is_combo'               => $isCombo,
+            'combo_items'            => $comboItems,
+            'get_combo_products'     => $item['get_combo_products'] ?? [],
             'category_ids'           => $catIds,
             'category_id'            => !empty($catIds) ? (int) $catIds[0] : null,
             'store_ids'              => (array) ($item['store_ids'] ?? []),
@@ -746,6 +720,98 @@ class AppApiService
             'combo_products'         => $item['combo_products'] ?? null,
             '_raw'                   => $item,
         ]);
+    }
+
+    protected function mapProductAttributes(array $attributes): array
+    {
+        return array_map(function ($a) {
+            $a = (array) $a;
+            $vals = array_map(function ($v) {
+                $v = (array) $v;
+                return (object) [
+                    'id'            => $v['id'] ?? null,
+                    'name'          => $v['name'] ?? '',
+                    'image'         => $this->resolveMediaUrl($v['image'] ?? null),
+                    'variant_image' => $this->resolveMediaUrl($v['variant_image'] ?? null),
+                    'sku'           => $v['sku'] ?? ($v['variant_sku'] ?? ''),
+                ];
+            }, $a['values'] ?? []);
+
+            return (object) [
+                'attribute_id'   => $a['attribute_id'] ?? null,
+                'attribute_name' => $a['attribute_name'] ?? '',
+                'has_image'      => (bool) ($a['has_image'] ?? false),
+                'values'         => $vals,
+                'raw_values'     => $vals,
+            ];
+        }, $attributes);
+    }
+
+    protected function mapProductVariants(array $variants, int $productId, string $sku = ''): array
+    {
+        return array_map(function ($v) use ($productId, $sku) {
+            $v      = (array) $v;
+            $vSku   = $v['variant_sku'] ?? ($v['sku'] ?? '');
+            $suffix = ($sku && Str::startsWith($vSku, "{$sku}-")) ? substr($vSku, strlen($sku) + 1) : $vSku;
+            $vPrice = (float) ($v['variant_price'] ?? $v['price'] ?? 0);
+            $vImg   = $this->resolveMediaUrl($v['variant_image'] ?? $v['image'] ?? null);
+            $vStock = array_key_exists('variant_stock', $v)
+                && $v['variant_stock'] !== null
+                && $v['variant_stock'] !== ''
+                ? max(0, (int) $v['variant_stock'])
+                : 0;
+
+            return (object) [
+                'id'                    => (int) ($v['id'] ?? 0),
+                'product_id'            => (int) ($v['product_id'] ?? $productId),
+                'attribute_item_ids'    => $v['attribute_item_ids'] ?? '[]',
+                'variant_sku'           => $vSku,
+                'variant_code'          => $v['variant_code'] ?? ($v['item_code'] ?? ''),
+                'variant_image'         => $vImg,
+                'image'                 => $vImg,
+                'variant_purchase_cost' => (float) ($v['variant_purchase_cost'] ?? 0),
+                'variant_price'         => $vPrice,
+                'variant_stock'         => $vStock,
+                'price'                 => $vPrice,
+                'sku'                   => $vSku,
+                'variant'               => $suffix,
+                'variant_suffix'        => $suffix,
+            ];
+        }, $variants);
+    }
+
+    protected function mapComboItems(array $comboItems): array
+    {
+        return array_values(array_map(function ($child) {
+            $child = (array) $child;
+            $childId = (int) ($child['product_id'] ?? $child['id'] ?? 0);
+            $childSku = (string) ($child['sku'] ?? '');
+            $img = $this->resolveMediaUrl($child['image'] ?? null);
+            $thumb = $this->resolveMediaUrl($child['thumbnail'] ?? null) ?: $img;
+            $attrs = $this->mapProductAttributes((array) ($child['attributes'] ?? []));
+            $variants = $this->mapProductVariants((array) ($child['get_product_attributes'] ?? []), $childId, $childSku);
+
+            return (object) [
+                'id'                     => $childId,
+                'product_id'             => $childId,
+                'combo_row_id'           => isset($child['combo_row_id']) ? (int) $child['combo_row_id'] : null,
+                'combo_product_id'       => isset($child['combo_product_id']) ? (int) $child['combo_product_id'] : null,
+                'name'                   => $child['name'] ?? '',
+                'slug'                   => $child['slug'] ?? '',
+                'sku'                    => $childSku,
+                'product_code'           => $child['product_code'] ?? '',
+                'image'                  => $img,
+                'thumbnail'              => $thumb,
+                'has_variant'            => !empty($child['has_variant']) || !empty($attrs),
+                'regular_price'          => (float) ($child['regular_price'] ?? 0),
+                'sale_price'             => (float) ($child['sale_price'] ?? 0),
+                'discount_price'         => (float) ($child['discount_price'] ?? $child['sale_price'] ?? 0),
+                'stock_out'              => (int) ($child['stock_out'] ?? 0),
+                'total_stock'            => max(0, (int) ($child['total_stock'] ?? 0)),
+                'attributes'             => $attrs,
+                'get_product_attributes' => $variants,
+            ];
+        }, $comboItems));
     }
 
     public function resolveMediaUrl(?string $path, ?string $customBase = null): ?string

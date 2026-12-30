@@ -141,12 +141,36 @@
                                                         }
                                                         $itemSlug = is_object($assoc) && !($assoc instanceof \__PHP_Incomplete_Class) ? ($assoc->slug ?? '') : '';
                                                         $itemId   = is_object($assoc) && !($assoc instanceof \__PHP_Incomplete_Class) ? ($assoc->id ?? $item->id) : $item->id;
+                                                        $packageName = $item->attributes['package_name'] ?? ($item->attributes->package_name ?? null);
+                                                        $variantLabel = $item->attributes['variant'] ?? ($item->attributes->variant ?? null);
+                                                        $comboItems = $item->attributes['combo_items'] ?? ($item->attributes->combo_items ?? []);
+                                                        $comboItems = is_array($comboItems) ? $comboItems : (is_iterable($comboItems) ? iterator_to_array($comboItems) : []);
                                                     @endphp
                                                     @if($thumbUrl)
                                                         <img width="35" src="{{$thumbUrl}}" alt="">
                                                     @endif
                                                     <a style="font-size: 12px"
                                                     href="{{route('product.details', [$itemSlug, $itemId])}}">{{$item->name}}</a>
+                                                    @if(!empty($comboItems))
+                                                        <div class="mt-1">
+                                                            @foreach($comboItems as $ci)
+                                                                @php $ci = (array) $ci; @endphp
+                                                                <div class="text-muted" style="font-size: 11px; line-height: 1.4;">
+                                                                    &bull; {{ $ci['name'] ?? '' }}
+                                                                    @if(!empty($ci['variant_text']))
+                                                                        <span class="badge badge-info" style="font-size: 10px; font-weight: normal; background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">{{ $ci['variant_text'] }}</span>
+                                                                    @endif
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+                                                    @elseif($variantLabel)
+                                                        <div><span style="font-size: 12px" class="text-danger text-capitalize">{{ $variantLabel }}</span></div>
+                                                    @endif
+                                                    @if($packageName)
+                                                        <div class="mt-1">
+                                                            <span class="badge badge-info" style="font-size: 11px; font-weight: normal; background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">{{ $packageName }}</span>
+                                                        </div>
+                                                    @endif
                                                 </td>
                                                 <td>{{$item->price}}</td>
                                                 <td width="15%" class="cart_qty">
