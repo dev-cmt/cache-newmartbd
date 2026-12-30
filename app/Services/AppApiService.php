@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Intervention\Image\ImageManagerStatic as Image;
 
 /**
  * AppApiService
@@ -763,6 +764,120 @@ class AppApiService
 
         $baseUrl = $customBase ?: asset('/');
         return rtrim($baseUrl, '/') . '/' . ltrim($path, '/');
+    }
+
+    /**
+     * Download, resize, and cache WebP variants into public/img-cache/ without any proxy route/controller.
+     *
+     * @param  string  $url
+     * @param  int[]   $widths
+     * @return array<int, string>  Map of width => public URL
+     */
+    public function getCachedImageUrls(string $url, array $widths = [240, 360, 480, 720], string $ext = 'webp'): array
+    {
+        static $budgetUsed  = 0.0;
+        static $failedUrls  = [];
+        static $allowed     = [120, 240, 360, 480, 720, 1080];
+
+        $ext  = strtolower($ext) === 'jpg' ? 'jpg' : 'webp';
+        $hash = md5($url);
+
+        $targetWidths = [];
+        foreach ($widths as $w) {
+            $w = (int) $w;
+            $snapped = 1080;
+            foreach ($allowed as $aw) {
+                if ($aw >= $w) {
+                    $snapped = $aw;
+                    break;
+                }
+            }
+            $targetWidths[$w] = $snapped;
+        }
+
+        $result  = [];
+        $missing = [];
+        foreach ($targetWidths as $reqW => $snapW) {
+            $rel = "img-cache/{$hash}/{$snapW}.{$ext}";
+            $abs = public_path($rel);
+            if (is_file($abs) && filesize($abs) > 0) {
+                $result[$reqW] = asset($rel);
+            } else {
+                $missing[$snapW] = $abs;
+            }
+        }
+
+        if (empty($missing)) {
+            return $result;
+        }
+
+        // Stay within a safe per-request time budget so first uncached page load never times out
+        if (isset($failedUrls[$hash]) || $budgetUsed >= 8.0) {
+            foreach ($targetWidths as $reqW => $snapW) {
+                if (!isset($result[$reqW])) {
+                    $result[$reqW] = $url;
+                }
+            }
+            return $result;
+        }
+
+        $t0 = microtime(true);
+        try {
+            $binary = null;
+            if (!preg_match('#^https?://#i', $url)) {
+                $localPath = public_path(ltrim($url, '/'));
+                if (is_file($localPath)) {
+                    $binary = @file_get_contents($localPath) ?: null;
+                }
+            } else {
+                $res = Http::withoutVerifying()->timeout(8)->get($url);
+                if ($res->successful() && $res->body()) {
+                    $binary = $res->body();
+                }
+            }
+
+            if ($binary) {
+                Image::configure(['driver' => 'gd']);
+                $baseImg = Image::make($binary);
+                $baseImg->orientate();
+                $origWidth = $baseImg->width();
+
+                $dir = public_path("img-cache/{$hash}");
+                if (!is_dir($dir)) {
+                    @mkdir($dir, 0755, true);
+                }
+
+                $quality = $ext === 'webp' ? 80 : 82;
+                foreach ($missing as $snapW => $absPath) {
+                    $variant = clone $baseImg;
+                    if ($origWidth > $snapW) {
+                        $variant->resize($snapW, null, function ($constraint) {
+                            $constraint->aspectRatio();
+                            $constraint->upsize();
+                        });
+                    }
+                    $encoded = (string) $variant->encode($ext, $quality);
+                    $tmpPath = $absPath . '.' . uniqid('tmp_', true);
+                    if (@file_put_contents($tmpPath, $encoded) !== false) {
+                        @rename($tmpPath, $absPath);
+                    }
+                }
+            } else {
+                $failedUrls[$hash] = true;
+            }
+        } catch (\Throwable $e) {
+            $failedUrls[$hash] = true;
+            Log::warning("AppApiService image cache failed for {$url}: {$e->getMessage()}");
+        }
+        $budgetUsed += (microtime(true) - $t0);
+
+        foreach ($targetWidths as $reqW => $snapW) {
+            $rel = "img-cache/{$hash}/{$snapW}.{$ext}";
+            $abs = public_path($rel);
+            $result[$reqW] = (is_file($abs) && filesize($abs) > 0) ? asset($rel) : $url;
+        }
+
+        return $result;
     }
 
     public function getStoreId(): int {

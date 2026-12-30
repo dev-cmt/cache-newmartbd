@@ -269,7 +269,13 @@
                         <div class="col-md-2 col-6 main-product">
                             <div class="main-product-inner-wrapper text-center">
                                 <a href="{{route('product.details',[$item->slug,$item->id])}}">
-                                    <img src="{{$item->image_url ?? asset('frontEnd/images/no_image.png')}}" alt="{{$item->name}}">
+                                    <img {!! img_attrs($item->image_url ?? null, [
+                                        'widths' => [240, 360, 480, 720],
+                                        'default' => 480,
+                                        'sizes' => '(max-width: 767px) 50vw, 16.66vw',
+                                        'width' => 400,
+                                        'height' => 400,
+                                    ]) !!} alt="{{$item->name}}">
                                 </a>
                                 @if($item->sale_price != 0)
                                     <p class="mb-0" style="text-decoration: line-through;color: #b8b8b8">{{$web_settings->currency_sign}} {{$item->price}}</p>

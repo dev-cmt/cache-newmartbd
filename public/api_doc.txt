@@ -151,10 +151,8 @@ http://127.0.0.1:8000/api/v1/app/shipping-methods/1
     ]
 }
 
-
-
-
-
+http://127.0.0.1:8000/api/v1/app/products/1  (Variant Type)
+-----------------------------------------------------------
 {
     "success": true,
     "data": [
@@ -350,6 +348,756 @@ http://127.0.0.1:8000/api/v1/app/shipping-methods/1
                 "id": 2,
                 "name": "Inner",
                 "slug": "inner",
+                "image": null
+            }
+        }
+    ]
+}
+
+http://127.0.0.1:8000/api/v1/app/products/2  (Package Type)
+-----------------------------------------------------------
+{
+    "success": true,
+    "data": [
+        {
+            "id": 271,
+            "parent_id": null,
+            "category_ids": [
+                "1"
+            ],
+            "store_ids": [
+                "2"
+            ],
+            "name": "Tish Box",
+            "slug": "tish-box",
+            "sku": "tb",
+            "image": "uploads/6aa59df4e53b4-180x180-6ae3196a21321-6b150070e5485_6b150b7b62992.webp",
+            "thumbnail": "uploads/6aa59df4e53b4-180x180-6ae3196a21321-6b150070e5485_6b150b7b4f05e.webp",
+            "hover_image": null,
+            "image_gallery": [],
+            "has_variant": 0,
+            "has_package": 1,
+            "choice_attributes": "[]",
+            "regular_price": "500.0000",
+            "sale_price": "400.0000",
+            "alert_quantity": 5,
+            "total_stock": 100,
+            "combo_products": null,
+            "delivery_text": null,
+            "product_tag": "",
+            "position": 0,
+            "free_shipping": false,
+            "related_products": [],
+            "status": 1,
+            "categories": [
+                {
+                    "id": 1,
+                    "name": "Girl's Shows",
+                    "slug": "girls-shows",
+                    "image": null
+                }
+            ],
+            "attributes": [],
+            "get_product_attributes": [],
+            "get_package": [
+                {
+                    "id": 3,
+                    "product_id": 271,
+                    "package_name": "1 Pcs",
+                    "discount_text": "Offer Offer",
+                    "pkg_sale_price": "2000.00",
+                    "pkg_regular_price": "2500.00",
+                    "pkg_stock_out": 1,
+                    "created_at": "2026-12-09T06:02:41.000000Z",
+                    "updated_at": "2026-12-09T06:02:41.000000Z"
+                },
+                {
+                    "id": 4,
+                    "product_id": 271,
+                    "package_name": "2 Pcs",
+                    "discount_text": "Offer Offer Offer",
+                    "pkg_sale_price": "3800.00",
+                    "pkg_regular_price": "4500.00",
+                    "pkg_stock_out": 2,
+                    "created_at": "2026-12-09T06:02:41.000000Z",
+                    "updated_at": "2026-12-09T06:02:41.000000Z"
+                }
+            ],
+            "get_category": {
+                "id": 1,
+                "name": "Girl's Shows",
+                "slug": "girls-shows",
+                "image": null
+            }
+        }
+    ]
+}
+
+http://127.0.0.1:8000/api/v1/app/products/3  (Combo Type)
+-----------------------------------------------------------
+{
+    "success": true,
+    "data": [
+        {
+            "id": 270,
+            "parent_id": null,
+            "category_ids": [
+                "1",
+                "3"
+            ],
+            "store_ids": [
+                1,
+                3
+            ],
+            "name": "Combo Product",
+            "slug": "combo-product",
+            "sku": "motiurs",
+            "image": "uploads/69eda0f7952f5-800x800_6b3341e1ee371.webp",
+            "thumbnail": "uploads/69eda0f7952f5-800x800_6b3341e406dd6.webp",
+            "hover_image": null,
+            "image_gallery": [],
+            "has_variant": 0,
+            "has_package": 0,
+            "choice_attributes": null,
+            "regular_price": "2470.0000",
+            "sale_price": "2470.0000",
+            "alert_quantity": 5,
+            "total_stock": 0,
+            "combo_products": "[\"250\",\"252\"]",
+            "delivery_text": "100% Delivery Charge Free",
+            "product_tag": "New Arrival, Best Selling",
+            "position": 0,
+            "free_shipping": false,
+            "related_products": [
+                3,
+                4
+            ],
+            "status": 1,
+            "categories": [
+                {
+                    "id": 1,
+                    "name": "Girl's Shows",
+                    "slug": "girls-shows",
+                    "image": null
+                },
+                {
+                    "id": 3,
+                    "name": "Health and beauty",
+                    "slug": "health-and-beauty",
+                    "image": "http://127.0.0.1:8000/uploads/category/istockphoto-497534880-612x612_6aa276597d617.webp"
+                }
+            ],
+            "attributes": [],
+            "is_combo": true,
+            "combo_items": [
+                {
+                    "product_id": 252,
+                    "name": "Summer New Silent Slippers for Women mln118",
+                    "slug": "summer-new-silent-slippers-for-women-mln118",
+                    "sku": "snssfwm1",
+                    "product_code": "68293",
+                    "image": "uploads/6a48e5999397f_800x800.jpeg",
+                    "thumbnail": null,
+                    "has_variant": true,
+                    "regular_price": 2180,
+                    "sale_price": 1880,
+                    "stock_out": 1,
+                    "total_stock": 0,
+                    "attributes": [
+                        {
+                            "attribute_id": 3,
+                            "attribute_name": "Shoe Size",
+                            "has_image": false,
+                            "values": [
+                                {
+                                    "id": 6,
+                                    "name": "36",
+                                    "image": null
+                                },
+                                {
+                                    "id": 7,
+                                    "name": "40",
+                                    "image": null
+                                },
+                                {
+                                    "id": 9,
+                                    "name": "39",
+                                    "image": null
+                                },
+                                {
+                                    "id": 10,
+                                    "name": "38",
+                                    "image": null
+                                },
+                                {
+                                    "id": 13,
+                                    "name": "35",
+                                    "image": null
+                                },
+                                {
+                                    "id": 15,
+                                    "name": "37",
+                                    "image": null
+                                }
+                            ]
+                        },
+                        {
+                            "attribute_id": 1,
+                            "attribute_name": "Color",
+                            "has_image": true,
+                            "values": [
+                                {
+                                    "id": 14,
+                                    "name": "Brown",
+                                    "image": null
+                                },
+                                {
+                                    "id": 17,
+                                    "name": "offwhite",
+                                    "image": null
+                                }
+                            ]
+                        }
+                    ],
+                    "get_product_attributes": [
+                        {
+                            "id": 1508,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"15\",\"17\"]",
+                            "variant_sku": "snssfwm1-offwhite-37",
+                            "variant_code": "68293-51708472",
+                            "item_code": "68293-51708472",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1509,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"7\",\"14\"]",
+                            "variant_sku": "snssfwm1-brown-40",
+                            "variant_code": "68293-32584695",
+                            "item_code": "68293-32584695",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1515,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"9\",\"17\"]",
+                            "variant_sku": "snssfwm1-offwhite-39",
+                            "variant_code": "68293-32786943",
+                            "item_code": "68293-32786943",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1517,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"13\",\"17\"]",
+                            "variant_sku": "snssfwm1-offwhite-35",
+                            "variant_code": "68293-12769390",
+                            "item_code": "68293-12769390",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1518,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"14\",\"15\"]",
+                            "variant_sku": "snssfwm1-brown-37",
+                            "variant_code": "68293-53168823",
+                            "item_code": "68293-53168823",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1519,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"10\",\"17\"]",
+                            "variant_sku": "snssfwm1-offwhite-38",
+                            "variant_code": "68293-37535950",
+                            "item_code": "68293-37535950",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1520,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"9\",\"14\"]",
+                            "variant_sku": "snssfwm1-brown-39",
+                            "variant_code": "68293-18173286",
+                            "item_code": "68293-18173286",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1521,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"6\",\"17\"]",
+                            "variant_sku": "snssfwm1-offwhite-36",
+                            "variant_code": "68293-58258581",
+                            "item_code": "68293-58258581",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1529,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"6\",\"14\"]",
+                            "variant_sku": "snssfwm1-brown-36",
+                            "variant_code": "68293-36482580",
+                            "item_code": "68293-36482580",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1530,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"10\",\"14\"]",
+                            "variant_sku": "snssfwm1-brown-38",
+                            "variant_code": "68293-27292199",
+                            "item_code": "68293-27292199",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1531,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"13\",\"14\"]",
+                            "variant_sku": "snssfwm1-brown-35",
+                            "variant_code": "68293-17013257",
+                            "item_code": "68293-17013257",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1532,
+                            "product_id": 252,
+                            "attribute_item_ids": "[\"7\",\"17\"]",
+                            "variant_sku": "snssfwm1-offwhite-40",
+                            "variant_code": "68293-83189691",
+                            "item_code": "68293-83189691",
+                            "variant_price": 1880,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_image": "uploads/6a48e5999397f_800x800.jpeg",
+                            "variant_stock": 0
+                        }
+                    ],
+                    "combo_row_id": 19,
+                    "combo_product_id": 270,
+                    "discount_price": 1880
+                },
+                {
+                    "product_id": 250,
+                    "name": "New Imported Women Push Up bra",
+                    "slug": "new-imported-women-push-up-bra",
+                    "sku": "niwpub5483",
+                    "product_code": "24788",
+                    "image": "uploads/664b27942e6a8_800x800.jpg",
+                    "thumbnail": null,
+                    "has_variant": true,
+                    "regular_price": 800,
+                    "sale_price": 590,
+                    "stock_out": 1,
+                    "total_stock": 0,
+                    "attributes": [
+                        {
+                            "attribute_id": 1,
+                            "attribute_name": "Color",
+                            "has_image": true,
+                            "values": [
+                                {
+                                    "id": 1,
+                                    "name": "Black",
+                                    "image": null
+                                },
+                                {
+                                    "id": 16,
+                                    "name": "Skin",
+                                    "image": null
+                                }
+                            ]
+                        }
+                    ],
+                    "get_product_attributes": [
+                        {
+                            "id": 1533,
+                            "product_id": 250,
+                            "attribute_item_ids": "[\"1\"]",
+                            "variant_sku": "niwpub5483-black",
+                            "variant_code": "24788-84908686",
+                            "item_code": "24788-84908686",
+                            "variant_price": 590,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/664b27942e6a8_800x800.jpg",
+                            "variant_image": "uploads/664b27942e6a8_800x800.jpg",
+                            "variant_stock": 0
+                        },
+                        {
+                            "id": 1534,
+                            "product_id": 250,
+                            "attribute_item_ids": "[\"16\"]",
+                            "variant_sku": "niwpub5483-skin",
+                            "variant_code": "24788-74974361",
+                            "item_code": "24788-74974361",
+                            "variant_price": 590,
+                            "variant_wholesale_price": 0,
+                            "image": "uploads/664b27942e6a8_800x800.jpg",
+                            "variant_image": "uploads/664b27942e6a8_800x800.jpg",
+                            "variant_stock": 0
+                        }
+                    ],
+                    "combo_row_id": 20,
+                    "combo_product_id": 270,
+                    "discount_price": 590
+                }
+            ],
+            "get_product_attributes": [],
+            "get_package": [],
+            "get_combo_products": [
+                {
+                    "id": 19,
+                    "combo_product_id": 270,
+                    "product_id": 252,
+                    "sale_price": "1880.00",
+                    "discount_price": "1880.00",
+                    "created_at": "2026-12-29T05:15:16.000000Z",
+                    "updated_at": "2026-12-29T05:15:16.000000Z",
+                    "product": {
+                        "id": 252,
+                        "parent_id": null,
+                        "category_ids": "[\"1\"]",
+                        "store_ids": [
+                            "1"
+                        ],
+                        "unit_id": null,
+                        "name": "Summer New Silent Slippers for Women mln118",
+                        "slug": "summer-new-silent-slippers-for-women-mln118",
+                        "sku": "snssfwm1",
+                        "product_code": "68293",
+                        "description": "<p>Hello</p>",
+                        "image": "uploads/6a48e5999397f_800x800.jpeg",
+                        "thumbnail": null,
+                        "hover_image": null,
+                        "image_gallery": null,
+                        "expire_date": "2026-06-20",
+                        "weight": null,
+                        "tax": null,
+                        "product_cost": "1400.0000",
+                        "regular_price": "2180.0000",
+                        "sale_price": "1880.0000",
+                        "wholesale_price": null,
+                        "min_wholesale_qty": null,
+                        "alert_quantity": 5,
+                        "sold_quantity": 0,
+                        "total_stock": 0,
+                        "stock_out": 1,
+                        "has_variant": 1,
+                        "has_package": 0,
+                        "choice_attributes": "[{\"attribute_id\":1,\"values\":{\"14\":\"Brown\",\"17\":\"offwhite\"}},{\"attribute_id\":3,\"values\":{\"6\":\"36\",\"7\":\"40\",\"9\":\"39\",\"10\":\"38\",\"13\":\"35\",\"15\":\"37\"}}]",
+                        "combo_products": null,
+                        "delivery_text": null,
+                        "product_tag": "",
+                        "position": 0,
+                        "free_shipping": false,
+                        "related_products": null,
+                        "status": 1,
+                        "created_at": "2026-07-08T09:56:46.000000Z",
+                        "updated_at": "2026-10-05T08:14:24.000000Z",
+                        "get_product_attributes": [
+                            {
+                                "id": 1508,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"15\",\"17\"]",
+                                "variant_sku": "snssfwm1-offwhite-37",
+                                "variant_code": "68293-51708472",
+                                "variant_image": null,
+                                "variant_purchase_cost": "1410.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-08T09:56:46.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1509,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"7\",\"14\"]",
+                                "variant_sku": "snssfwm1-brown-40",
+                                "variant_code": "68293-32584695",
+                                "variant_image": null,
+                                "variant_purchase_cost": "1410.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-08T16:02:21.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1515,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"9\",\"17\"]",
+                                "variant_sku": "snssfwm1-offwhite-39",
+                                "variant_code": "68293-32786943",
+                                "variant_image": null,
+                                "variant_purchase_cost": "1410.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-09T08:20:18.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1517,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"13\",\"17\"]",
+                                "variant_sku": "snssfwm1-offwhite-35",
+                                "variant_code": "68293-12769390",
+                                "variant_image": null,
+                                "variant_purchase_cost": "1410.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-09T10:45:26.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1518,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"14\",\"15\"]",
+                                "variant_sku": "snssfwm1-brown-37",
+                                "variant_code": "68293-53168823",
+                                "variant_image": null,
+                                "variant_purchase_cost": "1410.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-09T13:04:31.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1519,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"10\",\"17\"]",
+                                "variant_sku": "snssfwm1-offwhite-38",
+                                "variant_code": "68293-37535950",
+                                "variant_image": null,
+                                "variant_purchase_cost": "1410.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-09T13:28:05.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1520,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"9\",\"14\"]",
+                                "variant_sku": "snssfwm1-brown-39",
+                                "variant_code": "68293-18173286",
+                                "variant_image": null,
+                                "variant_purchase_cost": "1410.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-09T15:25:49.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1521,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"6\",\"17\"]",
+                                "variant_sku": "snssfwm1-offwhite-36",
+                                "variant_code": "68293-58258581",
+                                "variant_image": null,
+                                "variant_purchase_cost": "1410.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-09T17:54:18.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1529,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"6\",\"14\"]",
+                                "variant_sku": "snssfwm1-brown-36",
+                                "variant_code": "68293-36482580",
+                                "variant_image": null,
+                                "variant_purchase_cost": "0.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-10T07:44:58.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1530,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"10\",\"14\"]",
+                                "variant_sku": "snssfwm1-brown-38",
+                                "variant_code": "68293-27292199",
+                                "variant_image": null,
+                                "variant_purchase_cost": "0.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-10T07:44:58.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1531,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"13\",\"14\"]",
+                                "variant_sku": "snssfwm1-brown-35",
+                                "variant_code": "68293-17013257",
+                                "variant_image": null,
+                                "variant_purchase_cost": "0.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-10T07:44:58.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            },
+                            {
+                                "id": 1532,
+                                "product_id": 252,
+                                "attribute_item_ids": "[\"7\",\"17\"]",
+                                "variant_sku": "snssfwm1-offwhite-40",
+                                "variant_code": "68293-83189691",
+                                "variant_image": null,
+                                "variant_purchase_cost": "0.0000",
+                                "variant_price": "1880.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-10T07:44:58.000000Z",
+                                "updated_at": "2026-09-29T09:13:49.000000Z"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "id": 20,
+                    "combo_product_id": 270,
+                    "product_id": 250,
+                    "sale_price": "590.00",
+                    "discount_price": "590.00",
+                    "created_at": "2026-12-29T05:15:16.000000Z",
+                    "updated_at": "2026-12-29T05:15:16.000000Z",
+                    "product": {
+                        "id": 250,
+                        "parent_id": null,
+                        "category_ids": [
+                            "2"
+                        ],
+                        "store_ids": [
+                            "1"
+                        ],
+                        "unit_id": null,
+                        "name": "New Imported Women Push Up bra",
+                        "slug": "new-imported-women-push-up-bra",
+                        "sku": "niwpub5483",
+                        "product_code": "24788",
+                        "description": null,
+                        "image": "uploads/664b27942e6a8_800x800.jpg",
+                        "thumbnail": null,
+                        "hover_image": null,
+                        "image_gallery": null,
+                        "expire_date": "2026-07-10",
+                        "weight": null,
+                        "tax": null,
+                        "product_cost": "443.0000",
+                        "regular_price": "800.0000",
+                        "sale_price": "590.0000",
+                        "wholesale_price": null,
+                        "min_wholesale_qty": null,
+                        "alert_quantity": 5,
+                        "sold_quantity": 0,
+                        "total_stock": 0,
+                        "stock_out": 1,
+                        "has_variant": 1,
+                        "has_package": 0,
+                        "choice_attributes": "[{\"attribute_id\":\"1\",\"values\":{\"1\":\"Black\",\"16\":\"skin\"}}]",
+                        "combo_products": null,
+                        "delivery_text": null,
+                        "product_tag": null,
+                        "position": 0,
+                        "free_shipping": false,
+                        "related_products": null,
+                        "status": 1,
+                        "created_at": "2026-07-07T13:57:08.000000Z",
+                        "updated_at": "2026-10-05T08:14:24.000000Z",
+                        "get_product_attributes": [
+                            {
+                                "id": 1533,
+                                "product_id": 250,
+                                "attribute_item_ids": "[\"1\"]",
+                                "variant_sku": "niwpub5483-black",
+                                "variant_code": "24788-84908686",
+                                "variant_image": null,
+                                "variant_purchase_cost": "0.0000",
+                                "variant_price": "590.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-10T07:48:53.000000Z",
+                                "updated_at": "2026-07-10T07:48:53.000000Z"
+                            },
+                            {
+                                "id": 1534,
+                                "product_id": 250,
+                                "attribute_item_ids": "[\"16\"]",
+                                "variant_sku": "niwpub5483-skin",
+                                "variant_code": "24788-74974361",
+                                "variant_image": null,
+                                "variant_purchase_cost": "0.0000",
+                                "variant_price": "590.0000",
+                                "variant_wholesale_price": null,
+                                "variant_stock": 0,
+                                "created_at": "2026-07-10T07:48:53.000000Z",
+                                "updated_at": "2026-07-10T07:48:53.000000Z"
+                            }
+                        ]
+                    }
+                }
+            ],
+            "get_category": {
+                "id": 1,
+                "name": "Girl's Shows",
+                "slug": "girls-shows",
                 "image": null
             }
         }
